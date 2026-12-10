@@ -22,6 +22,7 @@ module lfric2lfric_driver_mod
                                       log_level_info
   use model_clock_mod,          only: model_clock_type
   use sci_checksum_alg_mod,     only: checksum_alg
+  use timing_mod,               only: start_timing, stop_timing, tik, LPROF
   use xios,                     only: xios_date, xios_get_current_date, &
                                       xios_date_convert_to_string
 
@@ -107,6 +108,8 @@ contains
     logical(kind=l_def), pointer :: vertical_change
     logical(kind=l_def), pointer :: horizontal_change
 
+    integer(tik) :: id_read, id_hregrid, id_vregrid, id_write
+
     ! Extract configuration variables
     start_dump_filename  = modeldb%config%files%start_dump_filename()
     checkpoint_stem_name = modeldb%config%files%checkpoint_stem_name()
@@ -136,22 +139,30 @@ contains
 
     ! Read fields and perform the regridding
     if (mode == mode_ics) then
+      if ( LPROF ) call start_timing( id_read, 'lfric2lfric.read' )
       call read_state(source_fields, prefix='restart_')
+      if ( LPROF ) call stop_timing( id_read, 'lfric2lfric.read' )
 
       if (horizontal_change) then
+        if ( LPROF ) call start_timing( id_hregrid, 'lfric2lfric.hregrid' )
         call lfric2lfric_regrid(modeldb, oasis_clock, source_fields,   &
                                 interm_fields, regrid_method)
+        if ( LPROF ) call stop_timing( id_hregrid, 'lfric2lfric.hregrid' )
       end if
       if (vertical_change) then
+        if ( LPROF ) call start_timing( id_vregrid, 'lfric2lfric.vregrid' )
         call lfric2lfric_vert(modeldb, interm_fields, target_fields)
+        if ( LPROF ) call stop_timing( id_vregrid, 'lfric2lfric.vregrid' )
       end if
 
       ! Write output
+      if ( LPROF ) call start_timing( id_write, 'lfric2lfric.write' )
       call modeldb%io_contexts%get_io_context(context_dst, io_context)
       call io_context%set_current()
 
       checkpoint_times(1) = modeldb%clock%seconds_from_steps(modeldb%clock%get_step())
       call write_state(target_fields, prefix='checkpoint_')
+      if ( LPROF ) call stop_timing( id_write, 'lfric2lfric.write' )
 
     else if (mode == mode_lbc) then
       time_steps = modeldb%clock%get_last_step() - &
@@ -164,27 +175,38 @@ contains
                                                    current_date_str
         call log_event( log_scratch_space, log_level_info )
 
+        if ( LPROF ) call start_timing( id_read, 'lfric2lfric.read' )
         call read_state(source_fields)
+        if ( LPROF ) call stop_timing( id_read, 'lfric2lfric.read' )
 
         if (horizontal_change) then
+          if ( LPROF ) call start_timing( id_hregrid, 'lfric2lfric.hregrid' )
           call lfric2lfric_regrid(modeldb, oasis_clock, source_fields,   &
                                   interm_fields, regrid_method)
+          if ( LPROF ) call stop_timing( id_hregrid, 'lfric2lfric.hregrid' )
         end if
         if (vertical_change) then
+          if ( LPROF ) call start_timing( id_vregrid, 'lfric2lfric.vregrid' )
           call lfric2lfric_vert(modeldb, interm_fields, target_fields)
+          if ( LPROF ) call stop_timing( id_vregrid, 'lfric2lfric.vregrid' )
         end if
 
         is_running = modeldb%clock%tick()
 
+        if ( LPROF ) call start_timing( id_write, 'lfric2lfric.write' )
         call modeldb%io_contexts%get_io_context(context_dst, io_context)
         call io_context%set_current()
         call advance(io_context, modeldb%clock)
 
         call write_state(target_fields, prefix='lbc_')
+        if ( LPROF ) call stop_timing( id_write, 'lfric2lfric.write' )
 
+        ! Advancing the source context can trigger reads of the next time level
+        if ( LPROF ) call start_timing( id_read, 'lfric2lfric.read' )
         call modeldb%io_contexts%get_io_context(context_src, io_context)
         call io_context%set_current()
         call advance(io_context, modeldb%clock)
+        if ( LPROF ) call stop_timing( id_read, 'lfric2lfric.read' )
       end do
     end if
 

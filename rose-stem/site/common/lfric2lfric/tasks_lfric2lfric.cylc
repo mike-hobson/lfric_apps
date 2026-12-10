@@ -209,6 +209,95 @@
         "xios_min_buffer_size": 2097152,
         "kgo_checks": [],
     }) %}
+
+{% elif task_ns.conf_name == "oasis_C896L70_to_C448L70" %}
+
+    {% do task_dict.update({
+        "opt_confs": ["oasis","src_C896_L70","C896L70_to_C448L70"],
+        "resolution": "C896_MG",
+        "dst_mesh": "C896_MG",
+        "dst_name": "multigrid_l1",
+        "dst_type": "global",
+        "src_mesh": "C896_MG",
+        "src_name": "dynamics",
+        "src_type": "global",
+        "mpi_parts": 192,
+        "task_ranks_per_node": 96,
+        "task_ranks_depth_pad": 2,
+        "panel_decomp": "custom",
+        "xproc": 8,
+        "yproc": 4,
+        "xios_min_buffer_size": 2097152,
+        "restart_write": ".true.",
+        "kgo_checks": [],
+    }) %}
+
+{% elif task_ns.conf_name == "oasis_C896L70_to_C224L70" %}
+
+    {% do task_dict.update({
+        "opt_confs": ["oasis","src_C896_L70","C896L70_to_C224L70"],
+        "resolution": "C896_MG",
+        "dst_mesh": "C896_MG",
+        "dst_name": "multigrid_l2",
+        "dst_type": "global",
+        "src_mesh": "C896_MG",
+        "src_name": "dynamics",
+        "src_type": "global",
+        "mpi_parts": 192,
+        "task_ranks_per_node": 96,
+        "task_ranks_depth_pad": 2,
+        "panel_decomp": "custom",
+        "xproc": 8,
+        "yproc": 4,
+        "xios_min_buffer_size": 2097152,
+        "restart_write": ".true.",
+        "kgo_checks": [],
+    }) %}
+
+{% elif task_ns.conf_name == "map_C896L70_to_C448L70" %}
+
+    {% do task_dict.update({
+        "opt_confs": ["src_C896_L70","C896L70_to_C448L70"],
+        "resolution": "C896_MG",
+        "dst_mesh": "",
+        "dst_name": "",
+        "dst_type": "",
+        "src_mesh": "",
+        "src_name": "",
+        "src_type": "",
+        "mpi_parts": 192,
+        "task_ranks_per_node": 96,
+        "task_ranks_depth_pad": 2,
+        "panel_decomp": "custom",
+        "xproc": 8,
+        "yproc": 4,
+        "xios_min_buffer_size": 2097152,
+        "restart_write": ".true.",
+        "kgo_checks": [],
+    }) %}
+
+{% elif task_ns.conf_name == "map_C896L70_to_C224L70" %}
+
+    {% do task_dict.update({
+        "opt_confs": ["src_C896_L70","C896L70_to_C224L70"],
+        "resolution": "C896_MG",
+        "dst_mesh": "",
+        "dst_name": "",
+        "dst_type": "",
+        "src_mesh": "",
+        "src_name": "",
+        "src_type": "",
+        "mpi_parts": 192,
+        "task_ranks_per_node": 96,
+        "task_ranks_depth_pad": 2,
+        "panel_decomp": "custom",
+        "xproc": 8,
+        "yproc": 4,
+        "xios_min_buffer_size": 2097152,
+        "restart_write": ".true.",
+        "kgo_checks": [],
+    }) %}
+
 {% elif task_ns.conf_name == "canned" %}
 
     {% do task_dict.update({

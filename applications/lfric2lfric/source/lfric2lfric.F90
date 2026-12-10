@@ -15,7 +15,7 @@
 program lfric2lfric
 
   use cli_mod,                only: parse_command_line
-  use constants_mod,          only: precision_real
+  use constants_mod,          only: precision_real, str_max_filename, l_def
   use driver_collections_mod, only: init_collections, final_collections
   use driver_config_mod,      only: init_config, final_config
   use driver_comm_mod,        only: init_comm, final_comm
@@ -32,6 +32,9 @@ program lfric2lfric
   use lfric2lfric_mod,        only: lfric2lfric_required_namelists
   use lfric2lfric_driver_mod, only: initialise, run, finalise
   use model_clock_mod,        only: model_clock_type
+  use timing_mod,             only: init_timing, final_timing, &
+                                    start_timing, stop_timing, &
+                                    tik, LPROF
 
   implicit none
 
@@ -47,6 +50,10 @@ program lfric2lfric
 #endif
   ! Clock for OASIS exchanges
   type(model_clock_type),    allocatable :: oasis_clock
+
+  integer(tik)                :: id_setup, id_finalise
+  character(str_max_filename) :: timer_output_path
+  logical(l_def)              :: subroutine_timers
 
   call parse_command_line( filename )
 
@@ -76,6 +83,14 @@ program lfric2lfric
   call init_logger( modeldb%config,         &
                     modeldb%mpi%get_comm(), &
                     program_name )
+
+  subroutine_timers = modeldb%config%io%subroutine_timers()
+  timer_output_path = modeldb%config%io%timer_output_path()
+  call init_timing( modeldb%mpi%get_comm(), subroutine_timers, &
+                    program_name, timer_output_path )
+
+  if ( LPROF ) call start_timing( id_setup, '__setup__' )
+
   call init_collections()
   call init_time( modeldb )
   deallocate( filename )
@@ -88,13 +103,19 @@ program lfric2lfric
   call log_event( 'Initialising ' // program_name // ' ...', log_level_trace )
   call initialise( modeldb, oasis_clock )
 
+  if ( LPROF ) call stop_timing( id_setup, '__setup__' )
+
   call run( modeldb, oasis_clock )
 
   call log_event( 'Finalising ' // program_name // ' ...', log_level_trace )
+  ! Finalising XIOS flushes any buffered output to disk
+  if ( LPROF ) call start_timing( id_finalise, '__finalise__' )
   call finalise( program_name, modeldb )
+  if ( LPROF ) call stop_timing( id_finalise, '__finalise__' )
 
   call final_time( modeldb )
   call final_collections()
+  call final_timing( program_name )
   call final_logger( program_name )
   call final_config()
   call final_comm( modeldb )

@@ -62,6 +62,13 @@
         "lfric2lfric_oasis_C224_to_Melbourne_ex1a_cce_fast-debug-64bit",
         "lfric2lfric_oasis_C896_to_Melbourne_ex1a_cce_fast-debug-64bit",
         "lfric2lfric_oasis_C896_to_ukv_ex1a_cce_fast-debug-64bit",
+        "lfric2lfric_oasis_C896L70_to_global",
+    ],
+    "lfric2lfric_oasis_C896L70_to_global": [
+        "lfric2lfric_oasis_C896L70_to_C448L70_ex1a_cce_fast-debug-64bit",
+        "lfric2lfric_oasis_C896L70_to_C224L70_ex1a_cce_fast-debug-64bit",
+        "lfric2lfric_map_C896L70_to_C448L70_ex1a_cce_fast-debug-64bit",
+        "lfric2lfric_map_C896L70_to_C224L70_ex1a_cce_fast-debug-64bit",
     ],
     "lfric2lfric_ex1a": [
         "lfric2lfric_ex1a_developer",
